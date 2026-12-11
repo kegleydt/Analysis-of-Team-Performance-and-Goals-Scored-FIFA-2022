@@ -256,6 +256,26 @@ window.Quarto = {
 \mathrm{Goals} = \beta_0 + \beta_1(\mathrm{Shots}) + \beta_2(\mathrm{CompletedPasses}) + \beta_3(\mathrm{Corners}) + \beta_4(\mathrm{Fouls}) + \beta_5(\mathrm{CompletedDribbles}) + \varepsilon.
 \]</span></p>
 <p>The original proposal includes R code to download match-event data, calculate team-match variables, plot the marginal associations, and fit the baseline model. The source is retained in <code>source/original_proposal.qmd</code> in the repository.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 3
+  model   mean_rmse sd_rmse
+  &lt;chr&gt;       &lt;dbl&gt;   &lt;dbl&gt;
+1 AIC          1.49   0.206
+2 BIC          1.49   0.228
+3 LASSO        1.51   0.233
+4 LINEAR       1.48   0.213
+5 POISSON      1.49   0.231
+6 RIDGE        1.50   0.236</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="case-study_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
 </section>
 <section id="analysis-of-models-and-limitions" class="level2">
 <h2 class="anchored" data-anchor-id="analysis-of-models-and-limitions">Analysis of models and limitions</h2>

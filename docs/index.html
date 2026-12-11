@@ -75,35 +75,6 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
-
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
-</script>
 
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -203,13 +174,7 @@ window.Quarto = {
 </section>
 <section id="what-we-are-studying" class="level2">
 <h2 class="anchored" data-anchor-id="what-we-are-studying">What we are studying</h2>
-<p>Our response variable is the <strong>number of goals scored</strong> by a team in a match. We plan to study associations with five measurable match statistics and use statistical models to assess predictive performance.</p>
-<p>This is an <strong>observational study</strong>. Associations do not establish that a particular match event causes goals.</p>
-<p><span class="math display">\[ goals_i = \beta_0 + \beta_1 {shots_i} + \beta_2 completed \space passes_i + \beta_3 conners_i + \beta_4 fouls_i +\beta_5 completed \space dribbles_i + \epsilon_i \]</span> ## Methoods We compared three models for predicting the number of goals a team scored in a match: a baseline multiple linear regression model, ridge regression, and lasso regression. All three models used the same data and five predictors: shots, completed passes, corner kicks, fouls, and completed dribbles. We wanted to see whether ridge or lasso could predict goals better than the baseline model using these predictors.</p>
-<p>To compare the models’ predictive performance, we used five-fold cross-validation repeated 20 times. We grouped the data by match so that both teams from the same match stayed together. We then compared the models using RMSE.</p>
-<p>The baseline linear model had a mean RMSE of 1.48, while ridge and lasso had mean RMSEs of 1.50 and 1.51, respectively. This indicates that the baseline model had the lowest average prediction error. The standard deviations of the RMSE scores were 0.213 for the baseline model, 0.236 for ridge, and 0.233 for lasso. This suggests that the baseline model’s prediction errors varied somewhat less across the cross-validation folds.</p>
-<p>We also checked the assumptions for linear regression. The diagnostic plots suggest that the linear model is a reasonable starting point, but that not all assumptions are perfectly met. The residuals are mostly centered around zero, and the middle of the Q-Q plot follows the reference line fairly closely. However, the residual spread increases at higher fitted values, suggesting possible unequal variance. The Q-Q plot also departs from the line in the tails, suggesting some non-normality among the extreme residuals. All VIF values were below 5, so multicollinearity does not appear to be a major concern. Overall, we interpret the model cautiously.</p>
-<p>Because our main goal is prediction rather than interpreting individual coefficients, we chose the full baseline linear model, which had the lowest mean RMSE (1.48) compared with ridge (1.50) and lasso (1.51). The differences were small, so ridge or lasso could also be reasonable choices if we wanted a regularized model, with little increase in RMSE. Ridge and lasso also had slightly higher RMSE standard deviations (0.236 and 0.233) than the baseline model (0.213), meaning their prediction errors varied somewhat more across the cross-validation folds.</p>
+<p>The purpose of this project was to explore how a team’s match statistics relate to the number of goals it scores. Using StatsBomb data from the men’s 2022 FIFA World Cup, we focused on shots, completed passes, corner kicks, fouls, and completed dribbles. We wanted to see whether these measurable events could help predict a team’s goals and provide insight into which aspects of match performance are most connected to scoring.</p>
 </section>
 <section id="explore-the-project" class="level2">
 <h2 class="anchored" data-anchor-id="explore-the-project">Explore the project</h2>
@@ -217,7 +182,6 @@ window.Quarto = {
 <li><a href="./case-study.html">Case study</a> — research design, candidate predictors, and proposed models.</li>
 <li><a href="./ai-use.html">AI use</a> — how AI has been used, a proposed extension, and two planned verification checks.</li>
 </ul>
-<p><strong>Checkpoint status:</strong> This is a preliminary project website. Final models, figures, conclusions, and editing are still in progress.</p>
 
 
 </section>

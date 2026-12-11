@@ -19,6 +19,4 @@ Any code or methods suggested by AI will be treated as provisional until we revi
 
 **2. Reproduce and compare the model results.** We will rerun the proposed extension with a fixed random seed and the same cross-validation splits, compare out-of-sample prediction errors,RSME, with the baseline model, and investigate any unstable or implausible coefficients or predictions. We will not use AI-generated claims as findings without verifying them against the computed results.
 
-## Current status
 
-These checks are planned, not yet completed. Final code, diagnostics, results, and any revised AI disclosure will be added as the analysis proceeds.

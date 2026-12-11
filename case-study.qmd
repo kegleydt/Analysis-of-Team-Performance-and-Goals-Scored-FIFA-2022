@@ -2,6 +2,69 @@
 title: "Case Study"
 subtitle: "2022 FIFA World Cup — preliminary statistical analysis plan"
 ---
+```{r}
+#| eval: true 
+#| label: load-and-build-data
+#| include: false
+library(tidyverse)
+library(StatsBombR)
+library(glmnet)
+library(ggfortify)
+# Get only the 2022 FIFA World Cup competition.
+Comps360 <- FreeCompetitions() |>
+  filter(
+    competition_name == "FIFA World Cup",
+    season_name == "2022"
+  )
+
+# Get matches from that competition.
+Matches360 <- FreeMatches(Comps360)
+
+# Only import the event data needed for the model.
+# No StatsBomb 360 data are downloaded because they are not needed here.
+StatsBombModel <- free_allevents(
+  MatchesDF = Matches360,
+  Parallel = TRUE
+) |>
+  allclean()
+
+# Aggregate event-level data to one row per team per match.
+team_match <- StatsBombModel |>
+  group_by(match_id, team.name) |>
+  summarise(
+    completed_passes = sum(
+      type.name == "Pass" & is.na(pass.outcome.name),
+      na.rm = TRUE
+    ),
+    shots = sum(
+      type.name == "Shot",
+      na.rm = TRUE
+    ),
+    corners = sum(
+      type.name == "Pass" & pass.type.name == "Corner",
+      na.rm = TRUE
+    ),
+    fouls = sum(
+      type.name == "Foul Committed",
+      na.rm = TRUE
+    ),
+    completed_dribbles = sum(
+      type.name == "Dribble" & dribble.outcome.name == "Complete",
+      na.rm = TRUE
+    ),
+    goals = sum(
+      type.name == "Shot" & shot.outcome.name == "Goal",
+      na.rm = TRUE
+    ),
+    .groups = "drop"
+  )
+
+# Dimensions of the analysis data.
+dim(team_match)
+
+# Preview the finished team-match data.
+head(team_match)
+```
 
 ## Question and audience
 
@@ -39,6 +102,143 @@ $$
 $$
 
 The original proposal includes R code to download match-event data, calculate team-match variables, plot the marginal associations, and fit the baseline model. The source is retained in `source/original_proposal.qmd` in the repository.
+```{r}
+#| echo: false
+#| eval: true 
+library(tidyverse)
+library(rsample)
+library(yardstick)
+library(bestglm)
+predictors <- c(
+  "shots", "completed_passes", "corners",
+  "fouls", "completed_dribbles"
+)
+
+full_formula <- goals ~ shots + completed_passes + corners +
+  fouls + completed_dribbles
+
+set.seed(1)
+
+folds <- rsample::group_vfold_cv(
+  team_match,
+  group = match_id,
+  v = 5,
+  repeats = 20
+)
+
+# Keep both teams from each match together in glmnet's internal folds too
+make_match_foldid <- function(match_id, k = 5) {
+  match_ids <- unique(match_id)
+  fold_by_match <- sample(rep(seq_len(k), length.out = length(match_ids)))
+  fold_by_match[match(match_id, match_ids)]
+}
+
+fit_and_score <- function(split, model_type) {
+  train_d <- rsample::analysis(split)
+  test_d  <- rsample::assessment(split)
+
+  if (model_type == "linear_full") {
+    fit <- lm(full_formula, data = train_d)
+    predictions <- predict(fit, newdata = test_d)
+
+  } else if (model_type %in% c("linear_aic", "linear_bic")) {
+    criterion <- if (model_type == "linear_aic") "AIC" else "BIC"
+    Xy <- as.data.frame(train_d[, c(predictors, "goals")])
+
+    fit <- bestglm::bestglm(
+      Xy,
+      family = gaussian,
+      IC = criterion,
+      method = "exhaustive"
+    )
+
+    predictions <- predict(fit$BestModel, newdata = test_d)
+
+  } else if (model_type %in% c("linear_lasso", "linear_ridge")) {
+    x_train <- as.matrix(train_d[, predictors, drop = FALSE])
+    x_test  <- as.matrix(test_d[, predictors, drop = FALSE])
+    alpha_value <- if (model_type == "linear_lasso") 1 else 0
+
+    fit <- glmnet::cv.glmnet(
+      x = x_train,
+      y = train_d$goals,
+      family = "gaussian",
+      alpha = alpha_value,
+      type.measure = "mse",
+      foldid = make_match_foldid(train_d$match_id)
+    )
+
+    predictions <- as.numeric(
+      predict(fit, newx = x_test, s = "lambda.min")
+    )
+
+  } else if (model_type == "poisson_full") {
+    fit <- glm(
+      full_formula,
+      data = train_d,
+      family = poisson(link = "log")
+    )
+
+    predictions <- predict(fit, newdata = test_d, type = "response")
+  }
+
+  yardstick::rmse_vec(
+    truth = test_d$goals,
+    estimate = predictions
+  )
+}
+
+cv_results <- folds |>
+  dplyr::mutate(
+    rmse_linear = purrr::map_dbl(
+      splits, fit_and_score, model_type = "linear_full"
+    ),
+    rmse_aic = purrr::map_dbl(
+      splits, fit_and_score, model_type = "linear_aic"
+    ),
+    rmse_bic = purrr::map_dbl(
+      splits, fit_and_score, model_type = "linear_bic"
+    ),
+    rmse_lasso = purrr::map_dbl(
+      splits, fit_and_score, model_type = "linear_lasso"
+    ),
+    rmse_ridge = purrr::map_dbl(
+      splits, fit_and_score, model_type = "linear_ridge"
+    ),
+    rmse_poisson = purrr::map_dbl(
+      splits, fit_and_score, model_type = "poisson_full"
+    )
+  )
+
+cv_long <- cv_results |>
+  dplyr::select(dplyr::starts_with("rmse_")) |>
+  tidyr::pivot_longer(
+    cols = tidyselect::everything(),
+    names_to = "model",
+    values_to = "rmse"
+  ) |>
+  dplyr::mutate(
+    model = toupper(stringr::str_remove(model, "^rmse_"))
+  )
+
+cv_long |>
+  dplyr::group_by(model) |>
+  dplyr::summarise(
+    mean_rmse = mean(rmse),
+    sd_rmse = sd(rmse),
+    .groups = "drop"
+  )
+
+ggplot(cv_long, aes(model, rmse, fill = model)) +
+  geom_boxplot(show.legend = FALSE) +
+  labs(
+    x = NULL,
+    y = "Held-out RMSE",
+    title = "Cross-Validation RMSE Comparison"
+  ) +
+  theme_minimal()
+
+```
 
 ## Analysis of models and limitions
 We compared three models for predicting the number of goals a team scored in a match: a baseline multiple linear regression model, ridge regression, and lasso regression. All three models used the same data and five predictors: shots, completed passes, corner kicks, fouls, and completed dribbles. We wanted to see whether ridge or lasso could predict goals better than the baseline model using these predictors. 
