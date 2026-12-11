@@ -116,7 +116,7 @@
     "href": "index.html#what-we-are-studying",
     "title": "Analysis of Team Performance and Goals Scored",
     "section": "What we are studying",
-    "text": "What we are studying\nOur response variable is the number of goals scored by a team in a match. We plan to study associations with five measurable match statistics and use statistical models to assess predictive performance.\nThis is an observational study. Associations do not establish that a particular match event causes goals."
+    "text": "What we are studying\nOur response variable is the number of goals scored by a team in a match. We plan to study associations with five measurable match statistics and use statistical models to assess predictive performance.\nThis is an observational study. Associations do not establish that a particular match event causes goals.\n\\[ goals_i = \\beta_0 + \\beta_1 {shots_i} + \\beta_2 completed \\space passes_i + \\beta_3 conners_i + \\beta_4 fouls_i +\\beta_5 completed \\space dribbles_i + \\epsilon_i \\] ## Methoods We compared three models for predicting the number of goals a team scored in a match: a baseline multiple linear regression model, ridge regression, and lasso regression. All three models used the same data and five predictors: shots, completed passes, corner kicks, fouls, and completed dribbles. We wanted to see whether ridge or lasso could predict goals better than the baseline model using these predictors.\nTo compare the models’ predictive performance, we used five-fold cross-validation repeated 20 times. We grouped the data by match so that both teams from the same match stayed together. We then compared the models using RMSE.\nThe baseline linear model had a mean RMSE of 1.48, while ridge and lasso had mean RMSEs of 1.50 and 1.51, respectively. This indicates that the baseline model had the lowest average prediction error. The standard deviations of the RMSE scores were 0.213 for the baseline model, 0.236 for ridge, and 0.233 for lasso. This suggests that the baseline model’s prediction errors varied somewhat less across the cross-validation folds.\nWe also checked the assumptions for linear regression. The diagnostic plots suggest that the linear model is a reasonable starting point, but that not all assumptions are perfectly met. The residuals are mostly centered around zero, and the middle of the Q-Q plot follows the reference line fairly closely. However, the residual spread increases at higher fitted values, suggesting possible unequal variance. The Q-Q plot also departs from the line in the tails, suggesting some non-normality among the extreme residuals. All VIF values were below 5, so multicollinearity does not appear to be a major concern. Overall, we interpret the model cautiously.\nBecause our main goal is prediction rather than interpreting individual coefficients, we chose the full baseline linear model, which had the lowest mean RMSE (1.48) compared with ridge (1.50) and lasso (1.51). The differences were small, so ridge or lasso could also be reasonable choices if we wanted a regularized model, with little increase in RMSE. Ridge and lasso also had slightly higher RMSE standard deviations (0.236 and 0.233) than the baseline model (0.213), meaning their prediction errors varied somewhat more across the cross-validation folds."
   },
   {
     "objectID": "index.html#explore-the-project",
@@ -124,5 +124,54 @@
     "title": "Analysis of Team Performance and Goals Scored",
     "section": "Explore the project",
     "text": "Explore the project\n\nCase study — research design, candidate predictors, and proposed models.\nAI use — how AI has been used, a proposed extension, and two planned verification checks.\n\nCheckpoint status: This is a preliminary project website. Final models, figures, conclusions, and editing are still in progress."
+  },
+  {
+    "objectID": "case-study.html",
+    "href": "case-study.html",
+    "title": "Case Study",
+    "section": "",
+    "text": "Research question: How well can we predict the number of goals scored by a soccer team in a match from shots, completed passes, corner kicks, fouls committed, and completed dribbles?\nAudience: Soccer fans, coaches, and managers who want to understand which recorded match statistics are most strongly associated with goal scoring."
+  },
+  {
+    "objectID": "case-study.html#question-and-audience",
+    "href": "case-study.html#question-and-audience",
+    "title": "Case Study",
+    "section": "",
+    "text": "Research question: How well can we predict the number of goals scored by a soccer team in a match from shots, completed passes, corner kicks, fouls committed, and completed dribbles?\nAudience: Soccer fans, coaches, and managers who want to understand which recorded match statistics are most strongly associated with goal scoring."
+  },
+  {
+    "objectID": "case-study.html#dataset-and-unit-of-analysis",
+    "href": "case-study.html#dataset-and-unit-of-analysis",
+    "title": "Case Study",
+    "section": "Dataset and unit of analysis",
+    "text": "Dataset and unit of analysis\nThe study uses StatsBomb Open Data for the 2022 FIFA World Cup. StatsBomb records event-level match information, including event type, time, team, player, and event-specific outcomes. We plan to aggregate those events to one observation per team per match.\nSource: StatsBomb open-data information."
+  },
+  {
+    "objectID": "case-study.html#response-and-predictors",
+    "href": "case-study.html#response-and-predictors",
+    "title": "Case Study",
+    "section": "Response and predictors",
+    "text": "Response and predictors\n\n\n\n\n\n\n\n\nRole\nVariable\nTeam-match definition\n\n\n\n\nResponse\nGoals\nNumber of shots recorded as goals\n\n\nPredictor\nShots\nTotal shot events\n\n\nPredictor\nCompleted passes\nPass events without an unsuccessful outcome\n\n\nPredictor\nCorners\nPass events classified as corner kicks\n\n\nPredictor\nFouls\nFoul-committed events\n\n\nPredictor\nCompleted dribbles\nDribble events classified as completed"
+  },
+  {
+    "objectID": "case-study.html#proposed-baseline-model",
+    "href": "case-study.html#proposed-baseline-model",
+    "title": "Case Study",
+    "section": "Proposed baseline model",
+    "text": "Proposed baseline model\nWe wanted to investigate if we could use match statistics to tell us about the number of goals a soccer team scores in a match. Out of 90 minutes in a soccer match do the specific events that happen give us an idea of how many goals a team scores? To answer this question, we created a model that could predict the number of goals scored by a soccer team in a match using other measurable match events.\nWe obtained our data from Statbomb, which is a soccer data and analytics platform used to improve performance and tactics. Statbomb has a free release of data for some of the world cup years, and we used it to analyze data in the men’s 2022 world cup. StatsBomb records event-level data from professional soccer matches. Events include a time stamp, event type, team, player, period, location, and other event-specific information. We aggregate those event-level observations to the team-match level so that each team’s match statistics can be used to predict goals scored.\nThe response variable for this study is total goals scored within 90 minutes by one team. To predict total goals in a match scored by one team, we considered the following predictors; completed passes, total shots taken, total corner kicks taken, total number of fouls committed by the team we are modeling, and total completed dribbles. We believe these predictors values could influence goals scored in a match. Using these predictors, we fit a simple linear model as a baseline to start with:\n\\[\n\\mathrm{Goals} = \\beta_0 + \\beta_1(\\mathrm{Shots}) + \\beta_2(\\mathrm{CompletedPasses}) + \\beta_3(\\mathrm{Corners}) + \\beta_4(\\mathrm{Fouls}) + \\beta_5(\\mathrm{CompletedDribbles}) + \\varepsilon.\n\\]\nThe original proposal includes R code to download match-event data, calculate team-match variables, plot the marginal associations, and fit the baseline model. The source is retained in source/original_proposal.qmd in the repository."
+  },
+  {
+    "objectID": "case-study.html#analysis-of-models-and-limitions",
+    "href": "case-study.html#analysis-of-models-and-limitions",
+    "title": "Case Study",
+    "section": "Analysis of models and limitions",
+    "text": "Analysis of models and limitions\nWe compared three models for predicting the number of goals a team scored in a match: a baseline multiple linear regression model, ridge regression, and lasso regression. All three models used the same data and five predictors: shots, completed passes, corner kicks, fouls, and completed dribbles. We wanted to see whether ridge or lasso could predict goals better than the baseline model using these predictors.\nTo compare the models’ predictive performance, we used five-fold cross-validation repeated 20 times. We grouped the data by match so that both teams from the same match stayed together. We then compared the models using RMSE.\nThe baseline linear model had a mean RMSE of 1.48, while ridge and lasso had mean RMSEs of 1.50 and 1.51, respectively. This indicates that the baseline model had the lowest average prediction error. The standard deviations of the RMSE scores were 0.213 for the baseline model, 0.236 for ridge, and 0.233 for lasso. This suggests that the baseline model’s prediction errors varied somewhat less across the cross-validation folds.\nWe also checked the assumptions for linear regression. The diagnostic plots suggest that the linear model is a reasonable starting point, but that not all assumptions are perfectly met. The residuals are mostly centered around zero, and the middle of the Q-Q plot follows the reference line fairly closely. However, the residual spread increases at higher fitted values, suggesting possible unequal variance. The Q-Q plot also departs from the line in the tails, suggesting some non-normality among the extreme residuals. All VIF values were below 5, so multicollinearity does not appear to be a major concern. Overall, we interpret the model cautiously.\nBecause our main goal is prediction rather than interpreting individual coefficients, we chose the full baseline linear model, which had the lowest mean RMSE (1.48) compared with ridge (1.50) and lasso (1.51). The differences were small, so ridge or lasso could also be reasonable choices if we wanted a regularized model, with little increase in RMSE. Ridge and lasso also had slightly higher RMSE standard deviations (0.236 and 0.233) than the baseline model (0.213), meaning their prediction errors varied somewhat more across the cross-validation folds.\n\n\n\nModel\nMean RMSE\nSD of RMSE\n\n\n\n\nBaseline linear\n1.48\n0.213\n\n\nRidge\n1.50\n0.236\n\n\nLasso\n1.51\n0.233"
+  },
+  {
+    "objectID": "case-study.html#conlusion",
+    "href": "case-study.html#conlusion",
+    "title": "Case Study",
+    "section": "Conlusion",
+    "text": "Conlusion\nOur analysis compared a multiple linear regression model for predicting the number of goals scored by a team against ridge, lasso, and Poisson regression models. We opted for the full linear model because it had the lowest mean cross-validated RMSE among the models, although the differences were small. Our model predicts goals scored using a team’s actual match statistics. Individual match predictions should be assessed with caution because the full linear model had a mean RMSE of approximately 1.48 goals. Our analysis shows that goal prediction is rather difficult using these five match statistics, and additional predictors such as the difference in average player rating between the two teams or formation could help improve future predictions."
   }
 ]

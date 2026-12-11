@@ -28,7 +28,11 @@ Source: [StatsBomb open-data information](https://statsbomb.com/media-pack/).
 
 ## Proposed baseline model
 
-We begin with multiple linear regression:
+We wanted to investigate if we could use match statistics to tell us about the number of goals a soccer team scores in a match. Out of 90 minutes in a soccer match do the specific events that happen give us an idea of how many goals a team scores? To answer this question, we created a model that could predict the number of goals scored by a soccer team in a match using other measurable match events. 
+
+ We obtained our data from Statbomb, which is a soccer data and analytics platform used to improve performance and tactics. Statbomb has a free release of data for some of the world cup years, and we used it to analyze data in the men’s 2022 world cup. StatsBomb records event-level data from professional soccer matches. Events include a time stamp, event type, team, player, period, location, and other event-specific information. We aggregate those event-level observations to the team-match level so that each team's match statistics can be used to predict goals scored. 
+
+The response variable for this study is total goals scored within 90 minutes by one team. To predict total goals in a match scored by one team, we considered the following predictors; completed passes, total shots taken, total corner kicks taken, total number of fouls committed by the team we are modeling, and total completed dribbles. We believe these predictors values could influence goals scored in a match. Using these predictors, we fit a simple linear model as a baseline to start with:
 
 $$
 \mathrm{Goals} = \beta_0 + \beta_1(\mathrm{Shots}) + \beta_2(\mathrm{CompletedPasses}) + \beta_3(\mathrm{Corners}) + \beta_4(\mathrm{Fouls}) + \beta_5(\mathrm{CompletedDribbles}) + \varepsilon.
@@ -36,17 +40,32 @@ $$
 
 The original proposal includes R code to download match-event data, calculate team-match variables, plot the marginal associations, and fit the baseline model. The source is retained in `source/original_proposal.qmd` in the repository.
 
-## Proposed analyses
+## Analysis of models and limitions
+We compared three models for predicting the number of goals a team scored in a match: a baseline multiple linear regression model, ridge regression, and lasso regression. All three models used the same data and five predictors: shots, completed passes, corner kicks, fouls, and completed dribbles. We wanted to see whether ridge or lasso could predict goals better than the baseline model using these predictors. 
 
-1. Examine scatterplots and the relationship of each predictor with goals.
-2. Fit the baseline multiple linear regression model.
-3. Examine residuals, influential observations, and multicollinearity.
-4. Compare the baseline with LASSO and ridge regression using cross-validation; consider a count-response model such as Poisson regression if assumptions justify it.
+To compare the models’ predictive performance, we used five-fold cross-validation repeated 20 times. We grouped the data by match so that both teams from the same match stayed together. We then compared the models using RMSE. 
 
-## Important limitations
+The baseline linear model had a mean RMSE of 1.48, while ridge and lasso had mean RMSEs of 1.50 and 1.51, respectively. This indicates that the baseline model had the lowest average prediction error. The standard deviations of the RMSE scores were 0.213 for the baseline model, 0.236 for ridge, and 0.233 for lasso. This suggests that the baseline model’s prediction errors varied somewhat less across the cross-validation folds. 
 
-This is an observational dataset: coefficients describe **associations**, not causal effects. Goals are nonnegative counts, so ordinary least squares assumptions may be imperfect. Related attacking statistics could also be correlated with each other. Results from the 2022 World Cup may not generalize to other levels of soccer.
+We also checked the assumptions for linear regression. The diagnostic plots suggest that the linear model is a reasonable starting point, but that not all assumptions are perfectly met. The residuals are mostly centered around zero, and the middle of the Q-Q plot follows the reference line fairly closely. However, the residual spread increases at higher fitted values, suggesting possible unequal variance. The Q-Q plot also departs from the line in the tails, suggesting some non-normality among the extreme residuals. All VIF values were below 5, so multicollinearity does not appear to be a major concern. Overall, we interpret the model cautiously. 
 
-## Work in progress
+Because our main goal is prediction rather than interpreting individual coefficients, we chose the full baseline linear model, which had the lowest mean RMSE (1.48) compared with ridge (1.50) and lasso (1.51). The differences were small, so ridge or lasso could also be reasonable choices if we wanted a regularized model, with little increase in RMSE.  Ridge and lasso also had slightly higher RMSE standard deviations (0.236 and 0.233) than the baseline model (0.213), meaning their prediction errors varied somewhat more across the cross-validation folds.
 
-The project is **not final**. We have not published final figures, diagnostic results, predictive performance comparisons, or conclusions on this page.
+| Model | Mean RMSE | SD of RMSE |
+|---|---:|---:|
+| Baseline linear | 1.48 | 0.213 |
+| Ridge | 1.50 | 0.236 |
+| Lasso | 1.51 | 0.233 |
+
+
+# AI Extension
+
+The AI extension portion of our project tested whether a Poisson model could improve prediction of goals scored, per the suggestion of AI. We decided to test a Poisson model because goals scored is a count response and there was concern about whether a linear model’s mean and error assumptions were suitable. Poisson’s count-based structure also ensures positive predicted means. 
+
+Our new Poisson model included the same response variable and the same five predictors as our full linear model. As our first verification check, we evaluated the models using cross-validation with five folds repeated 20 times, keeping both teams from any given match within the same fold. We did this to assess whether changing the model form improved prediction. The full linear model had a mean held-out RMSE of 1.4840 and the Poisson model had a mean held-out RMSE of 1.4880, a difference of 0.004 goals in RMSE. Because the Poisson model did not provide meaningful improvement in prediction using the same five predictors, we retained the full linear model over the Poisson model. This comparison alone does not establish that the full linear model is preferable to the reduced linear models. 
+
+As a second verification check, we calculated a Pearson dispersion estimate to assess the Poisson assumption that the conditional variance equals the conditional mean after accounting for the predictors. The estimate of 1.2543 suggests approximately 25% more variation than the Poisson model assumes. This does not automatically mean the model is invalid, but it indicates some overdispersion and a limitation of the model’s variance assumption. 
+
+## Conlusion
+
+Our analysis compared a multiple linear regression model for predicting the number of goals scored by a team against ridge, lasso, and Poisson regression models. We opted for the full linear model because it had the lowest mean cross-validated RMSE among the models, although the differences were small. Our model predicts goals scored using a team’s actual match statistics. Individual match predictions should be assessed with caution because the full linear model had a mean RMSE of approximately 1.48 goals. Our analysis shows that goal prediction is rather difficult using these five match statistics, and additional predictors such as the difference in average player rating between the two teams or formation could help improve future predictions. 
